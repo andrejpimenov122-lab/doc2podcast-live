@@ -3,67 +3,612 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Doc2Podcast Live — Technical Docs to Two-Host Voice Studio</title>
+  <title>Doc2Podcast Live v0.2.0 — Technical Docs to Two-Host Voice Studio</title>
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 820px; margin: 40px auto; padding: 0 20px; background: #0f172a; color: #f8fafc; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 24px; margin-bottom: 20px; }
-    h1 { margin-top: 0; font-size: 26px; }
-    textarea, input { width: 100%; box-sizing: border-box; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; padding: 12px; margin: 8px 0 16px; font-size: 14px; }
-    button { background: #6366f1; color: #fff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; cursor: pointer; }
-    button:hover { background: #4f46e5; }
-    .line { padding: 10px 12px; border-radius: 8px; background: #0f172a; margin-bottom: 8px; border-left: 3px solid #6366f1; }
-    .host2 { border-left-color: #10b981; }
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+    }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 920px;
+      margin: 32px auto;
+      padding: 0 20px;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0 0 8px; font-size: 26px; }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.2);
+      color: #a5b4fc;
+      vertical-align: middle;
+      margin-left: 8px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 680px) { .grid-2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 13px; color: var(--muted); font-weight: 600; margin-top: 8px; }
+    textarea, input {
+      width: 100%;
+      box-sizing: border-box;
+      border-radius: 8px;
+      border: 1px solid #475569;
+      background: var(--bg);
+      color: var(--text);
+      padding: 10px 12px;
+      margin: 6px 0 12px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary { background: #334155; }
+    button.secondary:hover { background: #475569; }
+    button.green { background: #059669; }
+    button.green:hover { background: #047857; }
+    button.warn { background: #b45309; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin: 12px 0;
+      font-size: 13px;
+    }
+    .stat strong { color: #c7d2fe; }
+    .line {
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: var(--bg);
+      margin-bottom: 10px;
+      border-left: 3px solid var(--accent);
+    }
+    .line.host2 { border-left-color: var(--green); }
+    .line.speaking { outline: 2px solid var(--amber); }
+    .turn-meta { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 8px; }
+    .turn-edit {
+      width: 100%;
+      box-sizing: border-box;
+      background: #111827;
+      color: var(--text);
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: vertical;
+    }
+    .status { font-size: 13px; color: var(--muted); margin-top: 10px; }
+    .status.error { color: #fca5a5; }
+    a.download-link {
+      display: inline-block;
+      margin-top: 10px;
+      color: #6ee7b7;
+      font-weight: 600;
+      font-size: 14px;
+    }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>🎙️ Doc2Podcast Live</h1>
-    <p>Turn technical RFCs, Markdown docs, and release notes into natural two-host audio episodes powered by the official <strong>ElevenLabs Text-to-Dialogue & Multilingual v2 API</strong>.</p>
-    <label>ElevenLabs API Key (optional for script preview, required for MP3 synthesis)</label>
-    <input id="apiKey" type="password" placeholder="xi-..." />
-    <label>Paste Technical Markdown / Release Notes / Paper Abstract</label>
-    <textarea id="doc" rows="6"># Release v2.4: Zero-Copy Streaming Parser
-We reduced memory overhead by 62% using ring buffers and added automatic WebSocket reconnection under packet loss.</textarea>
-    <button id="genBtn">Generate 2-Host Dialogue & Synthesize Audio</button>
+    <h1>🎙️ Doc2Podcast Live <span class="badge">v0.2.0</span></h1>
+    <p>Transform technical RFCs, changelogs, and Markdown release notes into source-linked two-host audio briefings powered by <strong>ElevenLabs Multilingual v2</strong> — or preview immediately with zero-key browser speech synthesis.</p>
+
+    <label for="doc">Paste Technical Markdown (headings, paragraphs, bullet lists)</label>
+    <textarea id="doc" rows="9"># Release v2.4.0: Zero-Copy Streaming Parser
+We reduced memory overhead by 62% using ring buffers and added automatic WebSocket reconnection under packet loss (PR #128).
+
+## Breaking Changes
+- Removed legacy `parseSync()` entrypoint; use `StreamingParser.open()` instead.
+- Default reconnect backoff is now 250ms capped at 8s.
+
+## Migration & Open RFC Questions
+- Update client constructors before upgrading to v2.4.0.
+- Should WebVTT cue timing stay WPM-estimated when audio synthesis is skipped?</textarea>
+
+    <div class="grid-2">
+      <div>
+        <label for="voiceAlex">Alex Voice ID (Release Narrator)</label>
+        <input id="voiceAlex" type="text" value="21m00Tcm4TlvDq8ikWAM" />
+      </div>
+      <div>
+        <label for="voiceSam">Sam Voice ID (Skeptical Reviewer)</label>
+        <input id="voiceSam" type="text" value="AZnzlk1XvdvUeBnXmlld" />
+      </div>
+    </div>
+
+    <label for="apiKey">ElevenLabs API Key (optional — leave blank for zero-key script, WebVTT &amp; browser voice preview)</label>
+    <input id="apiKey" type="password" placeholder="xi-... (kept in browser memory only)" />
+
+    <div class="stats-bar" id="liveStats">
+      <div class="stat">Turns: <strong id="statTurns">0</strong></div>
+      <div class="stat">Exact TTS Characters: <strong id="statChars">0</strong></div>
+      <div class="stat">Est. ElevenLabs Credits (Multilingual v2): <strong id="statCredits">0</strong></div>
+      <div class="stat">Est. Duration: <strong id="statDuration">0.0s</strong></div>
+    </div>
+
+    <div class="btn-row">
+      <button id="genBtn" type="button">Generate 2-Host Script</button>
+      <button id="speakBtn" type="button" class="green">▶ Instant Browser Voice Preview</button>
+      <button id="stopSpeakBtn" type="button" class="secondary" disabled>■ Stop Preview</button>
+      <button id="synthBtn" type="button" class="warn">Synthesize ElevenLabs MP3</button>
+      <button id="vttBtn" type="button" class="secondary">Download .vtt</button>
+      <button id="jsonBtn" type="button" class="secondary">Download .json</button>
+    </div>
+    <div id="statusMsg" class="status"></div>
   </div>
-  <div class="card" id="output" style="display:none;">
-    <h3>Generated Studio Script</h3>
+
+  <div class="card" id="output">
+    <h3>Editable Studio Script (Source-Linked)</h3>
     <div id="scriptBox"></div>
     <audio id="player" controls style="width:100%; margin-top:12px; display:none;"></audio>
+    <div id="mp3DownloadWrap"></div>
   </div>
-  <script>
-    const VOICES = {
-      Alex: "21m00Tcm4TlvDq8ikWAM",
-      Sam: "AZnzlk1XvdvUeBnXmlld"
-    };
-    document.getElementById("genBtn").addEventListener("click", async () => {
-      const raw = document.getElementById("doc").value.trim();
-      const sentences = raw.replace(/^#+\s*/gm, "").split(/[.!?]\s+/).filter(Boolean);
-      const turns = [
-        { host: "Alex", text: `Welcome back to DevBrief! Today we are unpacking: ${sentences[0] || "a major technical update"}.` },
-        { host: "Sam", text: `What stood out to me immediately is the engineering impact: ${sentences[1] || "this streamlines developer workflows dramatically"}.` },
-        { host: "Alex", text: "Exactly — teams can ship faster with lower latency right out of the box." }
-      ];
-      const box = document.getElementById("scriptBox");
-      box.innerHTML = turns.map(t => `<div class="line ${t.host === 'Sam' ? 'host2' : ''}"><strong>${t.host}:</strong> ${t.text}</div>`).join("");
-      document.getElementById("output").style.display = "block";
 
-      const key = document.getElementById("apiKey").value.trim();
-      if (key) {
-        const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${VOICES.Alex}`, {
-          method: "POST",
-          headers: { "xi-api-key": key, "Content-Type": "application/json" },
-          body: JSON.stringify({ text: turns.map(t => t.text).join(" "), model_id: "eleven_multilingual_v2" })
-        });
-        if (res.ok) {
-          const blob = await res.blob();
-          const player = document.getElementById("player");
-          player.src = URL.createObjectURL(blob);
-          player.style.display = "block";
-          player.play();
+  <script>
+    const GLOSSARY = {
+      RFC: "R F C",
+      API: "A P I",
+      CLI: "C L I",
+      SDK: "S D K",
+      WebVTT: "Web V T T",
+      TTS: "T T S",
+      JSON: "Jason",
+      PR: "pull request",
+      PRs: "pull requests"
+    };
+
+    const WPM = 155;
+    const PAUSE_SEC = 0.35;
+    let currentTurns = [];
+    let currentTitle = "Technical Briefing";
+    let speechCancelled = false;
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function cleanInline(text) {
+      return text
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+        .replace(/`([^`]+)`/g, "$1")
+        .replace(/(\*\*|__|\*|_)([^\s*_].*?[^\s*_]|[^\s*_])\1/g, "$2")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function applyGlossary(text) {
+      let out = text;
+      const keys = Object.keys(GLOSSARY).sort((a, b) => b.length - a.length);
+      for (const term of keys) {
+        const re = new RegExp(`(?<![A-Za-z0-9_])${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![A-Za-z0-9_])`, "g");
+        out = out.replace(re, GLOSSARY[term]);
+      }
+      return out;
+    }
+
+    function parseMarkdownSections(md) {
+      const lines = md.split(/\r?\n/);
+      const sections = [];
+      let current = null;
+      let paraBuf = [];
+      let inFence = false;
+
+      const ensureSection = (lineNo) => {
+        if (!current) {
+          current = { level: 1, heading: "Overview", startLine: lineNo, endLine: lineNo, paragraphs: [], bullets: [] };
+          sections.push(current);
+        }
+        return current;
+      };
+
+      const flushPara = () => {
+        if (paraBuf.length && current) {
+          const joined = cleanInline(paraBuf.join(" "));
+          if (joined) current.paragraphs.push(joined);
+        }
+        paraBuf = [];
+      };
+
+      lines.forEach((raw, i) => {
+        const lineNo = i + 1;
+        const trimmed = raw.trim();
+        if (trimmed.startsWith("```") || trimmed.startsWith("~~~")) {
+          flushPara();
+          ensureSection(lineNo).endLine = lineNo;
+          inFence = !inFence;
+          return;
+        }
+        if (inFence) {
+          if (current) current.endLine = lineNo;
+          return;
+        }
+        const hMatch = trimmed.match(/^(#{1,6})\s+(.+?)\s*$/);
+        if (hMatch) {
+          flushPara();
+          current = {
+            level: hMatch[1].length,
+            heading: cleanInline(hMatch[2]) || "Untitled Section",
+            startLine: lineNo,
+            endLine: lineNo,
+            paragraphs: [],
+            bullets: []
+          };
+          sections.push(current);
+          return;
+        }
+        if (!trimmed) {
+          flushPara();
+          if (current) current.endLine = lineNo;
+          return;
+        }
+        const bMatch = raw.match(/^\s*(?:[-*+]|\d+[.)])\s+(.+?)\s*$/);
+        if (bMatch) {
+          flushPara();
+          const sec = ensureSection(lineNo);
+          const item = cleanInline(bMatch[1]);
+          if (item) sec.bullets.push(item);
+          sec.endLine = lineNo;
+          return;
+        }
+        const sec = ensureSection(lineNo);
+        paraBuf.push(trimmed.replace(/^>\s*/, ""));
+        sec.endLine = lineNo;
+      });
+      flushPara();
+
+      return sections.filter(s => s.paragraphs.length || s.bullets.length || s.level === 1);
+    }
+
+    function formatBullets(bullets, limit = 3) {
+      const chosen = bullets.slice(0, limit).map(b => b.replace(/\.$/, ""));
+      if (!chosen.length) return "";
+      if (chosen.length === 1) return `${chosen[0]}.`;
+      if (chosen.length === 2) return `${chosen[0]}, and ${chosen[1]}.`;
+      return `${chosen.slice(0, -1).join("; ")}; and ${chosen[chosen.length - 1]}.`;
+    }
+
+    function buildDialogueFromMarkdown(md) {
+      const sections = parseMarkdownSections(md);
+      if (!sections.length) return { title: "Technical Briefing", turns: [] };
+
+      const title = sections[0].heading;
+      const rawTurns = [];
+      const addTurn = (speaker, text, sec) => {
+        const cleaned = text.replace(/\s+/g, " ").trim();
+        if (cleaned) {
+          rawTurns.push({
+            speaker,
+            role: speaker === "Alex" ? "Release Narrator" : "Skeptical Reviewer",
+            text: cleaned,
+            sourceHeading: sec.heading,
+            sourceLines: [sec.startLine, sec.endLine]
+          });
+        }
+      };
+
+      const first = sections[0];
+      const intro = first.paragraphs[0] || formatBullets(first.bullets, 2) || `covering ${sections.length} section(s).`;
+      addTurn("Alex", `Welcome to Doc2Podcast Live. Today we are reviewing ${title}. ${intro}`, first);
+
+      if (first.paragraphs.length && first.bullets.length) {
+        addTurn("Sam", `Looking closely at the key points: ${formatBullets(first.bullets)}`, first);
+      } else if (first.paragraphs.length > 1) {
+        addTurn("Sam", first.paragraphs[1], first);
+      }
+
+      let toggle = rawTurns[rawTurns.length - 1]?.speaker === "Alex" ? "Sam" : "Alex";
+      for (const sec of sections.slice(1)) {
+        const hasPara = sec.paragraphs.length > 0;
+        const hasBul = sec.bullets.length > 0;
+        if (hasPara && hasBul) {
+          addTurn("Alex", `Moving to ${sec.heading}: ${sec.paragraphs.slice(0, 2).join(" ")}`, sec);
+          addTurn("Sam", `In ${sec.heading}, here are the specifics: ${formatBullets(sec.bullets)}`, sec);
+          toggle = "Alex";
+        } else if (hasBul) {
+          addTurn(toggle, `Under ${sec.heading}: ${formatBullets(sec.bullets)}`, sec);
+          toggle = toggle === "Alex" ? "Sam" : "Alex";
+        } else if (hasPara) {
+          addTurn(toggle, `In ${sec.heading}, ${sec.paragraphs.slice(0, 2).join(" ")}`, sec);
+          toggle = toggle === "Alex" ? "Sam" : "Alex";
         }
       }
+
+      if (rawTurns.length === 1) {
+        addTurn("Sam", `That wraps up the core summary for ${title}.`, first);
+      } else {
+        const closer = rawTurns[rawTurns.length - 1].speaker === "Alex" ? "Sam" : "Alex";
+        addTurn(closer, `That concludes our walkthrough of ${title}.`, sections[sections.length - 1]);
+      }
+
+      return { title, turns: recomputeTimings(rawTurns) };
+    }
+
+    function recomputeTimings(turns) {
+      const voiceAlex = document.getElementById("voiceAlex").value.trim() || "21m00Tcm4TlvDq8ikWAM";
+      const voiceSam = document.getElementById("voiceSam").value.trim() || "AZnzlk1XvdvUeBnXmlld";
+      let cursor = 0;
+      return turns.map((t, i) => {
+        const ttsText = applyGlossary(t.text);
+        const words = Math.max(1, t.text.split(/\s+/).filter(Boolean).length);
+        const dur = Math.max(1.5, Number(((words / WPM) * 60).toFixed(2)));
+        const startSec = Number(cursor.toFixed(2));
+        const endSec = Number((cursor + dur).toFixed(2));
+        cursor = endSec + PAUSE_SEC;
+        return {
+          ...t,
+          index: i + 1,
+          voiceId: t.speaker === "Alex" ? voiceAlex : voiceSam,
+          ttsText,
+          charCount: ttsText.length,
+          startSec,
+          endSec
+        };
+      });
+    }
+
+    function updateStats() {
+      const totalChars = currentTurns.reduce((sum, t) => sum + t.charCount, 0);
+      const totalDuration = currentTurns.length ? currentTurns[currentTurns.length - 1].endSec : 0;
+      document.getElementById("statTurns").textContent = String(currentTurns.length);
+      document.getElementById("statChars").textContent = totalChars.toLocaleString();
+      document.getElementById("statCredits").textContent = totalChars.toLocaleString();
+      document.getElementById("statDuration").textContent = `${totalDuration.toFixed(1)}s`;
+    }
+
+    function renderTurns() {
+      const box = document.getElementById("scriptBox");
+      if (!currentTurns.length) {
+        box.innerHTML = "<p class='status'>Paste Markdown above to generate dialogue turns.</p>";
+        updateStats();
+        return;
+      }
+      box.innerHTML = currentTurns.map((t, idx) => `
+        <div class="line ${t.speaker === "Sam" ? "host2" : ""}" id="turn-card-${idx}">
+          <div class="turn-meta">
+            <span><strong>${escapeHtml(t.speaker)}</strong> (${escapeHtml(t.role)}) &middot; ${escapeHtml(t.sourceHeading)} (L${t.sourceLines[0]}–L${t.sourceLines[1]})</span>
+            <span>${t.startSec.toFixed(1)}s–${t.endSec.toFixed(1)}s &middot; <span id="turn-chars-${idx}">${t.charCount}</span> chars</span>
+          </div>
+          <textarea class="turn-edit" rows="2" data-idx="${idx}">${escapeHtml(t.text)}</textarea>
+        </div>
+      `).join("");
+
+      box.querySelectorAll(".turn-edit").forEach(el => {
+        el.addEventListener("input", (e) => {
+          const i = Number(e.target.dataset.idx);
+          currentTurns[i].text = e.target.value;
+          currentTurns = recomputeTimings(currentTurns);
+          document.getElementById(`turn-chars-${i}`).textContent = String(currentTurns[i].charCount);
+          updateStats();
+        });
+      });
+
+      updateStats();
+    }
+
+    function regenerateFromDoc() {
+      const raw = document.getElementById("doc").value;
+      const result = buildDialogueFromMarkdown(raw);
+      currentTitle = result.title;
+      currentTurns = result.turns;
+      renderTurns();
+    }
+
+    function formatVttTime(seconds) {
+      const totalMs = Math.max(0, Math.round(seconds * 1000));
+      const hours = Math.floor(totalMs / 3600000);
+      const mins = Math.floor((totalMs % 3600000) / 60000);
+      const secs = Math.floor((totalMs % 60000) / 1000);
+      const ms = totalMs % 1000;
+      const pad = (n, w = 2) => String(n).padStart(w, "0");
+      return `${pad(hours)}:${pad(mins)}:${pad(secs)}.${pad(ms, 3)}`;
+    }
+
+    function buildVtt() {
+      const lines = ["WEBVTT", "Kind: captions", "Language: en", ""];
+      for (const t of currentTurns) {
+        const safeText = t.text.replace(/-->/g, "->").replace(/\r?\n/g, " ").trim();
+        lines.push(String(t.index));
+        lines.push(`${formatVttTime(t.startSec)} --> ${formatVttTime(t.endSec)}`);
+        lines.push(`<v ${t.speaker}>${safeText}</v>`);
+        lines.push("");
+      }
+      return lines.join("\n");
+    }
+
+    function downloadText(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function setStatus(msg, isError = false) {
+      const el = document.getElementById("statusMsg");
+      el.textContent = msg;
+      el.className = isError ? "status error" : "status";
+    }
+
+    function stopBrowserSpeech() {
+      speechCancelled = true;
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      document.querySelectorAll(".line.speaking").forEach(el => el.classList.remove("speaking"));
+      document.getElementById("stopSpeakBtn").disabled = true;
+      document.getElementById("speakBtn").disabled = false;
+    }
+
+    function playBrowserSpeech() {
+      if (!("speechSynthesis" in window)) {
+        setStatus("Browser speechSynthesis API is unavailable in this browser.", true);
+        return;
+      }
+      if (!currentTurns.length) regenerateFromDoc();
+      stopBrowserSpeech();
+      speechCancelled = false;
+      document.getElementById("stopSpeakBtn").disabled = false;
+      document.getElementById("speakBtn").disabled = true;
+      setStatus("Playing zero-key browser voice preview via window.speechSynthesis...");
+
+      let idx = 0;
+      const speakNext = () => {
+        if (speechCancelled || idx >= currentTurns.length) {
+          stopBrowserSpeech();
+          if (!speechCancelled) setStatus("Browser voice preview finished.");
+          return;
+        }
+        const turn = currentTurns[idx];
+        document.querySelectorAll(".line.speaking").forEach(el => el.classList.remove("speaking"));
+        const card = document.getElementById(`turn-card-${idx}`);
+        if (card) card.classList.add("speaking");
+
+        const utter = new SpeechSynthesisUtterance(turn.ttsText);
+        utter.pitch = turn.speaker === "Alex" ? 1.0 : 0.88;
+        utter.rate = turn.speaker === "Alex" ? 1.02 : 0.98;
+        utter.onend = () => { idx += 1; speakNext(); };
+        utter.onerror = () => { stopBrowserSpeech(); setStatus("Speech synthesis interrupted.", true); };
+        window.speechSynthesis.speak(utter);
+      };
+      speakNext();
+    }
+
+    async function synthesizeElevenLabs() {
+      const key = document.getElementById("apiKey").value.trim();
+      if (!key) {
+        setStatus("Enter an ElevenLabs API key above to synthesize MP3, or use Instant Browser Voice Preview for free.", true);
+        return;
+      }
+      if (!currentTurns.length) regenerateFromDoc();
+
+      const btn = document.getElementById("synthBtn");
+      btn.disabled = true;
+      setStatus(`Synthesizing ${currentTurns.length} turns with eleven_multilingual_v2...`);
+
+      try {
+        const buffers = [];
+        for (let i = 0; i < currentTurns.length; i += 1) {
+          const turn = currentTurns[i];
+          setStatus(`Synthesizing turn ${i + 1}/${currentTurns.length} (${turn.speaker}, ${turn.charCount} chars)...`);
+          const res = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(turn.voiceId)}`, {
+            method: "POST",
+            headers: { "xi-api-key": key, "Content-Type": "application/json", "Accept": "audio/mpeg" },
+            body: JSON.stringify({
+              text: turn.ttsText,
+              model_id: "eleven_multilingual_v2",
+              voice_settings: { stability: 0.5, similarity_boost: 0.75 }
+            })
+          });
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(`ElevenLabs HTTP ${res.status}: ${errText.slice(0, 180)}`);
+          }
+          buffers.push(await res.arrayBuffer());
+        }
+
+        const mp3Blob = new Blob(buffers, { type: "audio/mpeg" });
+        const mp3Url = URL.createObjectURL(mp3Blob);
+        const player = document.getElementById("player");
+        player.src = mp3Url;
+        player.style.display = "block";
+        player.play().catch(() => {});
+
+        document.getElementById("mp3DownloadWrap").innerHTML =
+          `<a class="download-link" href="${mp3Url}" download="doc2podcast-briefing.mp3">⬇ Download Synthesized MP3</a>`;
+        setStatus("ElevenLabs MP3 synthesis complete!");
+      } catch (err) {
+        setStatus(err.message || "Synthesis failed.", true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById("doc").addEventListener("input", regenerateFromDoc);
+    document.getElementById("voiceAlex").addEventListener("input", () => { currentTurns = recomputeTimings(currentTurns); renderTurns(); });
+    document.getElementById("voiceSam").addEventListener("input", () => { currentTurns = recomputeTimings(currentTurns); renderTurns(); });
+    document.getElementById("genBtn").addEventListener("click", () => {
+      regenerateFromDoc();
+      setStatus("Generated 2-host source-linked script from Markdown.");
     });
+    document.getElementById("speakBtn").addEventListener("click", playBrowserSpeech);
+    document.getElementById("stopSpeakBtn").addEventListener("click", () => {
+      stopBrowserSpeech();
+      setStatus("Browser voice preview stopped.");
+    });
+    document.getElementById("synthBtn").addEventListener("click", synthesizeElevenLabs);
+    document.getElementById("vttBtn").addEventListener("click", () => {
+      if (!currentTurns.length) regenerateFromDoc();
+      downloadText("doc2podcast-briefing.vtt", buildVtt(), "text/vtt;charset=utf-8");
+      setStatus("Downloaded doc2podcast-briefing.vtt");
+    });
+    document.getElementById("jsonBtn").addEventListener("click", () => {
+      if (!currentTurns.length) regenerateFromDoc();
+      const totalChars = currentTurns.reduce((s, t) => s + t.charCount, 0);
+      const manifest = {
+        version: "0.2.0",
+        title: currentTitle,
+        model_id: "eleven_multilingual_v2",
+        timing_basis: "estimated_wpm",
+        stats: {
+          turn_count: currentTurns.length,
+          total_characters: totalChars,
+          estimated_elevenlabs_credits: totalChars
+        },
+        turns: currentTurns
+      };
+      downloadText("doc2podcast-briefing.json", JSON.stringify(manifest, null, 2) + "\n", "application/json;charset=utf-8");
+      setStatus("Downloaded doc2podcast-briefing.json");
+    });
+
+    regenerateFromDoc();
   </script>
 </body>
 </html>
