@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "doc2podcast-live"
+version = "0.3.1"
+description = "Zero-dependency Markdown & LaTeX-to-2-Host Podcast pipeline with W3C SSML, WebVTT/SRT, Podcasting 2.0 RSS, ElevenLabs & Deepgram Aura adapters."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [
+  { name = "Andrey Pimenov", email = "carl@mcpshieldwall.dpdns.org" },
+]
+keywords = ["podcast", "tts", "ssml", "elevenlabs", "deepgram", "markdown", "rss"]
+dependencies = []
+
+[project.urls]
+Homepage = "https://mcpshieldwall.dpdns.org"
+"GitHub (Star Main Suite)" = "https://github.com/andrejpimenov122-lab/mcp-shieldwall"
+"Live Demo" = "https://huggingface.co/spaces/snsnshnwh/mcp-shieldwall"
+
+[project.scripts]
+doc2podcast-live = "doc2podcast:main"
+
+[tool.setuptools]
+py-modules = ["doc2podcast"]
+packages = ["doc2podcast_ext"]

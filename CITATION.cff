@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use doc2podcast-live in your work, please cite it as below."
+title: "doc2podcast-live: Zero-Dependency Markdown and LaTeX-to-2-Host Podcast Pipeline"
+version: 0.3.1
+date-released: 2026-11-29
+license: MIT
+repository-code: "https://github.com/andrejpimenov122-lab/doc2podcast-live"
+url: "https://pypi.org/project/doc2podcast-live/"
+abstract: >-
+  Open-source zero-dependency studio and Python CLI that turns engineering RFCs,
+  changelogs, and Markdown release notes into source-linked two-host audio
+  briefings using ElevenLabs Multilingual v2, with zero-key browser voice preview
+  and WebVTT export. It parses Markdown headings, prose, and lists into a
+  structured two-host dialogue with source-linked transcript provenance,
+  character and credit estimation, and speaker-labelled WebVTT and JSON export.
+keywords:
+  - podcast
+  - tts
+  - ssml
+  - elevenlabs
+  - deepgram
+  - markdown
+  - rss
+authors:
+  - family-names: "Carl"
+    given-names: "Independent Researcher"
+    email: "andreyy.2200223@gmail.com"

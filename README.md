@@ -1,4 +1,8 @@
-# 🎙️ Doc2Podcast Live (`v0.2.0`)
+# 🎙️ Doc2Podcast Live (`v0.3.1`)
+
+> [![PyPI](https://img.shields.io/pypi/v/doc2podcast-live.svg)](https://pypi.org/project/doc2podcast-live/) [![MIT License](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/license/mit)
+>
+> ⭐ **Part of the [MCP Shieldwall Open-Source AI Security & FinOps Suite](https://github.com/andrejpimenov122-lab/mcp-shieldwall)** — if this tool saves you time or API spend, please **[star our main repository on GitHub](https://github.com/andrejpimenov122-lab/mcp-shieldwall)**!
 
 **Open-source zero-dependency studio and Python CLI that turns engineering RFCs, changelogs, and Markdown release notes into source-linked two-host audio briefings using ElevenLabs Multilingual v2 — with zero-key browser voice preview and WebVTT export.**
 

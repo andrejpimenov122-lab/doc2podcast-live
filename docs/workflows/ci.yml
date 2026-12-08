@@ -1,0 +1,34 @@
+# Maintainer: copy this workflow to .github/workflows/ci.yml to enable CI.
+# Add this CI badge Markdown to the README:
+# ![CI](https://github.com/andrejpimenov122-lab/doc2podcast-live/actions/workflows/ci.yml/badge.svg)
+name: CI
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Check Python syntax
+        run: python3 -m compileall -q .
+      - name: Run tests
+        run: |
+          python3 -m pip install pytest
+          python3 -B -m pytest -q -p no:cacheprovider --junit-xml "$RUNNER_TEMP/doc2podcast-live.xml" tests
+      - name: Check package import and CLI help
+        run: |
+          pip install .
+          (cd "$RUNNER_TEMP" && python3 -c 'import doc2podcast_ext')
+          python3 doc2podcast.py --help
